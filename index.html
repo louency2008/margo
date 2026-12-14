@@ -440,6 +440,7 @@ body.locked main,body.locked .tabs,body.locked #topbar{display:none!important}
     <li><a class="grow" href="confidentialite.html"><svg class="gi" viewBox="0 0 24 24"><path d="M12 3l8 3v6c0 4.5-3.4 8.3-8 9-4.6-.7-8-4.5-8-9V6z"/></svg><span><b>Confidentialité</b><small>Tes données et tes droits</small></span><svg class="chev" viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></a></li>
     <li><a class="grow" href="mentions-legales.html"><svg class="gi" viewBox="0 0 24 24"><path d="M7 3h7l5 5v13H7z"/><path d="M14 3v5h5M10 13h6M10 17h6"/></svg><span><b>Mentions légales</b><small>Éditeur et hébergement</small></span><svg class="chev" viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></a></li>
     <li><button class="grow danger" data-act="logout"><svg class="gi" viewBox="0 0 24 24"><path d="M15 4h3a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-3M10 17l-5-5 5-5M5 12h11"/></svg><span><b>Se déconnecter</b><small>Tes données restent sauvegardées sur ton compte</small></span></button></li>
+    <li><button class="grow danger" data-act="delacct"><svg class="gi" viewBox="0 0 24 24"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/></svg><span><b>Supprimer mon compte</b><small>Efface définitivement ton compte et toutes tes données</small></span></button></li>
   </ul></div>
   <p class="pffoot">Margo · version 2.0<br><span id="pfSync">Chargement…</span></p>
 </div></div></section>
@@ -937,6 +938,7 @@ document.addEventListener('click',async e=>{
   else if(a==='replies'){openPost=openPost===b.dataset.k?null:b.dataset.k;renderComm();if(openPost)setTimeout(()=>{const f=document.querySelector('.rform[data-k="'+CSS.escape(openPost)+'"] input');if(f)f.focus()},50)}
   else if(a==='like')toggleLike(b.dataset.k);
   else if(a==='logout')logout();
+  else if(a==='delacct')deleteAccount();
   else if(a==='pwd')authMode('newpass',true);
   else if(a==='cdel')delPost(b.dataset.k);
   else if(a==='rdel')delRep(b.dataset.u,b.dataset.id);
@@ -1305,6 +1307,20 @@ async function start(user){
     if(pr&&pr.handle){if(prof.handle!==pr.handle){prof.handle=pr.handle;saveProfLocal();render();renderComm()}handles.set(me.id,pr.handle)}
     else if(aMode!=='newpass'||$('#auth').hidden){if(prof.handle&&HRE.test(prof.handle)&&!(await setHandle(prof.handle)))return;needHandle()}
   }
+}
+async function deleteAccount(){
+  if(!me)return;
+  if(!navigator.onLine){toast('La suppression du compte a besoin d\'une connexion internet');return}
+  if(!confirm('Supprimer définitivement ton compte Margo ?\n\nTon stock, tes ventes, ton profil, tes publications et tes ventes partagées seront effacés pour de bon. Pense à « Copier une sauvegarde » avant si tu veux les garder.'))return;
+  const t=prompt('Pour confirmer, tape SUPPRIMER');
+  if(t===null)return;
+  if(t.trim().toUpperCase()!=='SUPPRIMER'){toast('Suppression annulée : le mot ne correspond pas');return}
+  const {error}=await sb.rpc('delete_my_account');
+  if(error){toast(error.code==='PGRST202'||/function/i.test(error.message||'')?'La suppression de compte n\'est pas encore activée. Écris à usemargo.contact@gmail.com':'La suppression a échoué, réessaie');return}
+  try{await sb.auth.signOut({scope:'local'})}catch(e){}
+  ['ressel.items.v1','margo.profile.v1',LSD,LSU,LSM].forEach(k=>{try{localStorage.removeItem(k)}catch(e){}});
+  alert('Ton compte et toutes tes données ont été supprimés.');
+  location.replace(backURL());
 }
 async function logout(){
   if(!confirm('Te déconnecter de Margo sur cet appareil ?'))return;
