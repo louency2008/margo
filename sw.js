@@ -1,5 +1,5 @@
 // Margo : garde l'appli disponible hors ligne. Les données passent toujours par le réseau.
-const V='margo-v2.2.0';
+const V='margo-v2.3.0';
 const SHELL=['fonts/fonts.css','fonts/inter-latin-400-normal.woff2','fonts/inter-latin-500-normal.woff2','fonts/inter-latin-600-normal.woff2','fonts/inter-latin-700-normal.woff2','fonts/inter-latin-800-normal.woff2','fonts/unbounded-latin-600-normal.woff2','fonts/unbounded-latin-700-normal.woff2','confidentialite.html','mentions-legales.html','legal.css','./','index.html','vendor/supabase.js','manifest.webmanifest','icons/icon-192.png','icons/icon-512.png','icons/apple-touch-icon.png'];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(V).then(c=>c.addAll(SHELL)).then(()=>self.skipWaiting()))});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x!==V).map(x=>caches.delete(x)))).then(()=>self.clients.claim()))});

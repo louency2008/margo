@@ -352,6 +352,12 @@ body.locked main,body.locked .tabs,body.locked #topbar{display:none!important}
 #auth .au-legal a,#auth .au-links a{color:rgb(255 255 255/.85)}
 #auth .au-links{text-align:center;margin:0;font-size:13px;color:rgb(255 255 255/.5)}
 #auth.over .au-links{display:none}
+#auth .pw{position:relative;display:block}
+#auth .pw input{padding-right:52px}
+#auth .pw button{position:absolute;right:4px;top:50%;transform:translateY(-50%);width:44px;height:44px;border:0;background:none;color:rgb(255 255 255/.7);display:grid;place-items:center;cursor:pointer;border-radius:12px}
+#auth .pw svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+#auth .pw .ec,#auth .pw button[aria-pressed=true] .eo{display:none}
+#auth .pw button[aria-pressed=true] .ec{display:block}
 #auth .au-spin{width:34px;height:34px;border-radius:50%;border:3px solid rgb(255 255 255/.2);border-top-color:var(--a);animation:auspin .8s linear infinite;align-self:center}
 @keyframes auspin{to{transform:rotate(360deg)}}
 .grow.danger b{color:#ff8f8f}
@@ -575,7 +581,7 @@ body.locked main,body.locked .tabs,body.locked #topbar{display:none!important}
     <h2 id="auT">Connexion</h2>
     <p class="au-sub" id="auS" hidden></p>
     <label class="af" id="auEmailL">E-mail<input id="auEmail" type="email" autocomplete="email" inputmode="email" autocapitalize="off" spellcheck="false" placeholder="toi@exemple.fr"></label>
-    <label class="af" id="auPassL">Mot de passe<input id="auPass" type="password" autocomplete="current-password" placeholder="8 caractères minimum"></label>
+    <div class="af" id="auPassL"><label for="auPass">Mot de passe</label><span class="pw"><input id="auPass" type="password" autocomplete="current-password" placeholder="8 caractères minimum"><button type="button" id="auEye" aria-label="Afficher le mot de passe" aria-pressed="false"><svg class="eo" viewBox="0 0 24 24"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg><svg class="ec" viewBox="0 0 24 24"><path d="M3 3l18 18M10.6 5.1A10 10 0 0 1 12 5c6.4 0 10 7 10 7a17 17 0 0 1-3.2 4M6.6 6.6C3.8 8.4 2 12 2 12s3.6 7 10 7c1.9 0 3.5-.6 4.9-1.4M9.9 9.9a3 3 0 0 0 4.2 4.2"/></svg></button></span></div>
     <label class="af" id="auHandleL">Pseudo<input id="auHandle" autocomplete="username" autocapitalize="off" spellcheck="false" maxlength="30" placeholder="ton_pseudo"></label>
     <p class="au-hint" id="auHandleH">De 2 à 30 caractères : lettres, chiffres, point, tiret ou tiret bas. Visible dans la communauté.</p>
     <p class="au-err" id="auErr" hidden role="alert"></p>
@@ -1244,8 +1250,8 @@ function authMode(m,over){
   if(over){$('#auSwP').hidden=false;$('#auSwT').textContent='';$('#auSw').textContent='Annuler'}
   $('#auth').classList.toggle('over',!!over);$('#auth').hidden=false;
   if(m==='handle')$('#auHandle').value=prof.handle||'';
-  $('#auPass').value='';
-  setTimeout(()=>{const f=[...document.querySelectorAll('#auf input')].find(x=>!x.closest('label').hidden);if(f&&!('ontouchstart' in window))f.focus()},60);
+  $('#auPass').value='';setEye(false);
+  setTimeout(()=>{const f=[...document.querySelectorAll('#auf input')].find(x=>!x.closest('.af').hidden);if(f&&!('ontouchstart' in window))f.focus()},60);
 }
 function hideAuth(){$('#auth').hidden=true;$('#auth').classList.remove('over');aOver=false}
 const aErr=t=>{$('#auErr').textContent=t;$('#auErr').hidden=false;$('#auOk').hidden=true};
@@ -1264,6 +1270,8 @@ function aMsg(e){
 }
 $('#auSw').onclick=()=>{if(aOver){hideAuth();return}authMode(aMode==='login'?'signup':'login')};
 $('#auForgot').onclick=()=>authMode('reset');
+function setEye(on){const i=$('#auPass'),b=$('#auEye');i.type=on?'text':'password';b.setAttribute('aria-pressed',on);b.setAttribute('aria-label',on?'Masquer le mot de passe':'Afficher le mot de passe')}
+$('#auEye').onclick=()=>{const i=$('#auPass'),p=i.selectionStart;setEye(i.type==='password');i.focus();try{i.setSelectionRange(p,p)}catch(e){}};
 const backURL=()=>location.origin+location.pathname;
 $('#auf').addEventListener('submit',async e=>{
   e.preventDefault();
